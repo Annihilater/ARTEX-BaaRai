@@ -142,6 +142,8 @@ jobs:
             echo "::warning::CHANGELOG.md has no section [$version]; using the generic release body"
             echo "Release $TAG. See CHANGELOG.md for the list of changes in this release." > "$RUNNER_TEMP/release-body.md"
           fi
+      - name: Stage deployment config for Release assets
+        run: cp .env.example dist/env.example
       - uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65 # v2.6.2
         if: github.event_name == 'push'
         with:
@@ -149,6 +151,9 @@ jobs:
             dist/*.zip
             dist/SHA256SUMS
             ${{ env.SBOM_PATH }}
+            docker-compose.ghcr.yml
+            docker-compose.desktop.yml
+            dist/env.example
           generate_release_notes: false
           body_path: ${{ runner.temp }}/release-body.md
 
